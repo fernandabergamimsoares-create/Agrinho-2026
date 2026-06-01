@@ -7,6 +7,7 @@ const keys = { forward: false, back: false, left: false, right: false };
 const values = { velocity: 0 };
 const maxSpeed = 0.22;
 const acceleration = 0.008;
+const respawnDelay = 8000; // ms até um novo pé de milho reaparecer
 
 const scoreEl = document.getElementById('score');
 const harvestedEl = document.getElementById('harvested');
@@ -345,11 +346,22 @@ function checkHarvest() {
         if (corn.userData.harvestable && corn.visible) {
             const distance = corn.position.distanceTo(harvester.position);
             if (distance < 3) {
+                // marca como colhido e agenda respawn
                 corn.visible = false;
                 corn.userData.harvestable = false;
-                harvestedCount += 1;
+                harvestedCount += 1; // número de pés atualmente colhidos
                 score += 10;
                 found = true;
+
+                // reaparecer após um tempo sem alterar a pontuação
+                setTimeout(() => {
+                    corn.visible = true;
+                    corn.userData.harvestable = true;
+                    harvestedCount = Math.max(0, harvestedCount - 1);
+                    updateHud();
+                    // mensagem breve quando reaparece
+                    messageEl.textContent = '🌱 Novo pé de milho cresceu!';
+                }, respawnDelay);
             }
         }
     });
